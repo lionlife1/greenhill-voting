@@ -252,7 +252,7 @@ input[type="text"]:focus, select:focus {
 
 /* Thank-you page */
 .center { text-align: center; }
-.thanks-house { width: 320px; max-width: 80%; height: auto; display: block; margin: -10px auto 0; }
+.thanks-house { width: 380px; max-width: 80%; height: auto; display: block; margin: -10px auto 0; }
 .countdown { font-size: 1.05rem; color: #6b4a33; margin: 8px 0 20px; }
 
 /* Tallies */

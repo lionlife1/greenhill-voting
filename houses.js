@@ -140,16 +140,16 @@
     var g = '<clipPath id="' + cid + '"><path d="M' + poly + 'z"/></clipPath><g clip-path="url(#' + cid + ')">';
     g += '<path d="M' + poly + 'z" fill="url(#' + base + ')"/><path d="M' + poly + 'z" fill="url(#speck)"/>';
     var slope = [e0[0] - r0[0], e0[1] - r0[1]], depth = Math.hypot(slope[0], slope[1]);
-    var amp = 5, rows = "", d = amp * 0.5;
+    var amp = 6.6, rows = "", d = amp * 0.5;
     while (d < depth + amp) {
       var t = d / depth, a = lerp(r0, e0, t), b = lerp(r1, e1, t);
       var dx = b[0] - a[0], dy = b[1] - a[1];
       a = [a[0] - dx * 0.06, a[1] - dy * 0.06]; b = [b[0] + dx * 0.06, b[1] + dy * 0.06];
-      var dp = serp(a, b, slope, amp, 5, 0.4);
+      var dp = serp(a, b, slope, amp, 6.6, 0.4);
       // darker edge under each pass so every swing of the line reads on its own
-      rows += '<path d="' + dp + '" fill="none" stroke="#17501c" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>';
-      rows += '<path d="' + dp + '" fill="none" stroke="' + cols[Math.floor(rnd() * cols.length)] + '" stroke-width="3.7" stroke-linecap="round" stroke-linejoin="round"/>';
-      d += amp * 2 + 1.2 + rnd() * 1.8;
+      rows += '<path d="' + dp + '" fill="none" stroke="#17501c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>';
+      rows += '<path d="' + dp + '" fill="none" stroke="' + cols[Math.floor(rnd() * cols.length)] + '" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>';
+      d += amp * 2 + 1.6 + rnd() * 2.2;
     }
     g += '<g filter="url(#icingRoof)">' + rows + '</g></g>';
     return g;
