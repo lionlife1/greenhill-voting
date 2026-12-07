@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gingerbread House Vote</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="page">
+    <header class="title" data-man>
+      <h1>Gingerbread House Vote</h1>
+      <p>Pick your favorite gingerbread houses.</p>
+    </header>
+
+    <div class="card">
+      <form class="card-inner" id="vote-form" data-holly novalidate>
+        <section class="step">
+          <h2>Your name</h2>
+          <div class="row">
+            <div>
+              <label for="first">First name</label>
+              <input type="text" id="first" autocomplete="given-name" maxlength="60" required>
+            </div>
+            <div>
+              <label for="last">Last name</label>
+              <input type="text" id="last" autocomplete="family-name" maxlength="60" required>
+            </div>
+          </div>
+        </section>
+
+        <section class="step">
+          <h2>Your advisory</h2>
+          <label for="my-advisory">Choose your advisory</label>
+          <select id="my-advisory" required>
+            <option value="">Select your advisory</option>
+          </select>
+        </section>
+
+        <section class="step" id="vote-step" hidden>
+          <h2>Cast your votes</h2>
+          <p class="hint">You can't vote for your own advisory.</p>
+          <div id="grade-blocks"></div>
+
+          <div class="add-grade" id="add-grade">
+            <button type="button" class="btn small" id="show-other">Vote for other grades</button>
+            <select id="other-grade" hidden aria-label="Choose a grade">
+              <option value="">Choose a grade</option>
+            </select>
+          </div>
+        </section>
+
+        <p class="error" id="error" role="alert" hidden></p>
+
+        <div class="actions">
+          <button type="submit" class="btn" id="submit">Submit vote</button>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="decor.js"></script>
+  <script src="vote.js"></script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Thank You for Voting</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="page">
+    <div class="card" style="margin-top: 40px">
+      <div class="card-inner center" data-holly>
+        <svg class="big-man" aria-hidden="true"><use href="#gb-man"/></svg>
+        <h1 class="script" style="color: var(--red-dark); font-size: 3rem; margin: 6px 0 0">Thank you for voting!</h1>
+        <p class="countdown">Going back in <span id="secs">3</span>...</p>
+        <a class="btn" href="/" id="back">Back to voting</a>
+      </div>
+    </div>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="decor.js"></script>
+  <script>
+    (function () {
+      var n = 3;
+      var el = document.getElementById("secs");
+      var t = setInterval(function () {
+        n -= 1;
+        if (n <= 0) {
+          clearInterval(t);
+          window.location.replace("/");
+          return;
+        }
+        el.textContent = n;
+      }, 1000);
+    })();
+  </script>
+</body>
+</html>
