@@ -24,7 +24,7 @@ function serp(a, b, dir, amp, pitch, lean, tpl, wob) {
     var h = Math.floor(t / Math.PI);
     if (h !== half) { half = h; A = amp * tpl.amps[h % tpl.amps.length] * (1 + j(0.08) * wob); }
     var tt = t + ph;
-    var sn = Math.sin(tt), y = A * (sn < 0 ? -1 : 1) * Math.pow(Math.abs(sn), 0.6), x = k * t + y * (lean + 0.12 * Math.sin(t * 0.13 + wv));
+    var sn = Math.sin(tt), y = A * (sn < 0 ? -1 : 1) * Math.pow(Math.abs(sn), 0.6), x = k * t + y * (lean ? lean + 0.12 * Math.sin(t * 0.13 + wv) : 0);
     y += amp * 0.18 * Math.sin(t * 0.06 + wv * 2);
     ps.push([a[0] + ux * x + vx * y, a[1] + uy * x + vy * y]);
   }
@@ -122,13 +122,17 @@ function render() {
     // a smoothed under-layer of frosting so no cookie shows
     poly(hx, plane); hx.fillStyle = "rgb(70,70,70)"; hx.fill();
     var slope = [e0[0] - pk[0], e0[1] - pk[1]], depth = Math.hypot(slope[0], slope[1]);
-    var amp = 2.5, d = -1, tpl = makeTemplate();
+    // Rows are laid ridge -> eave. Every row is the same wavy line (no lean, so each swing runs
+    // straight along the roof's slope), nested directly against the row above it: rows are one
+    // icing-line apart, so each one rests on the previous along its whole length.
+    // Each row is a hair different (tiny size and phase drift) so it never looks copy-pasted.
+    var amp = 2.5, tw = 3.5, tpl = { amps: [1], wv: rnd() * 6 }, d = -amp * 2;
     while (d < depth + amp * 2) {
       var t = d / depth, a = lerp(pk, e0, t), b = lerp(pkb, e1, t);
       var ddx = b[0] - a[0], ddy = b[1] - a[1];
       a = [a[0] - ddx * 0.08, a[1] - ddy * 0.08]; b = [b[0] + ddx * 0.08, b[1] + ddy * 0.08];
-      tubeHeight(hx, serp(a, b, slope, amp, 4.3, 0.35, tpl, 0.25), 3.5 + rnd() * 0.15, 0.95 + rnd() * 0.05);
-      d += amp * 2 + 1.3 + rnd() * 0.15;
+      tubeHeight(hx, serp(a, b, slope, amp * (1 + j(0.04)), 4.3, 0, tpl, 0.06), tw * (1 + j(0.03)), 0.97 + j(0.03));
+      d += tw * 0.92 * (1 + j(0.03));
     }
     var mask = canvas(), mx = mask.getContext("2d"); poly(mx, plane); mx.fillStyle = "#000"; mx.fill();
     var img = shade(hc, mask, { radius: 2.4, blur: 1.3, amb: 0.36, dif: 0.78, spec1: 0.13, spec2: 0.1, lo: [24, 92, 34], hi: [58, 150, 62], dim: pl[2] });
