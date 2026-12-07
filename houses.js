@@ -30,6 +30,23 @@
     '<feComposite in="shaded" in2="w" operator="in" result="sh2"/>' +
     '<feComposite in="sh2" in2="s2" operator="arithmetic" k1="0" k2="1" k3="0.7" k4="0"/>' +
     '</filter>' +
+    '<filter id="frost" x="-5%" y="-5%" width="110%" height="110%">' +
+    '<feTurbulence type="fractalNoise" baseFrequency="0.11" numOctaves="2" seed="5" result="n"/>' +
+    '<feDisplacementMap in="SourceGraphic" in2="n" scale="1.3" xChannelSelector="R" yChannelSelector="G" result="w"/>' +
+    '<feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="2" seed="2" result="g"/>' +
+    '<feColorMatrix in="g" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 -1.1 1.05" result="gm"/>' +
+    '<feComposite in="w" in2="gm" operator="arithmetic" k1="0.13" k2="0.9" k3="0" k4="0" result="gr"/>' +
+    '<feComposite in="gr" in2="w" operator="in"/>' +
+    '</filter>' +
+    '<filter id="blurT" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="0.75"/></filter>' +
+    '<filter id="blurH" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="0.45"/></filter>' +
+    '<filter id="blurS" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.1"/></filter>' +
+    '<filter id="bake" x="0" y="0" width="100%" height="100%">' +
+    '<feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="3" seed="11" result="n"/>' +
+    '<feDiffuseLighting in="n" surfaceScale="1.4" diffuseConstant="1.05" lighting-color="#fff" result="l"><feDistantLight azimuth="225" elevation="60"/></feDiffuseLighting>' +
+    '<feComposite in="SourceGraphic" in2="l" operator="arithmetic" k1="1.05" k2="0" k3="0" k4="0" result="m"/>' +
+    '<feComposite in="m" in2="SourceGraphic" operator="in"/>' +
+    '</filter>' +
     '<filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="2" stdDeviation="1.6" flood-color="#1b0e05" flood-opacity=".45"/></filter>' +
     '<pattern id="speck" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="4" cy="6" r=".9" fill="#5e3315" opacity=".5"/><circle cx="15" cy="3" r=".7" fill="#5e3315" opacity=".45"/><circle cx="11" cy="14" r="1" fill="#5e3315" opacity=".4"/><circle cx="19" cy="18" r=".7" fill="#e8b47c" opacity=".5"/><circle cx="3" cy="18" r=".6" fill="#e8b47c" opacity=".5"/></pattern>' +
     '<linearGradient id="wallFront" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c27a3c"/><stop offset="1" stop-color="#9b5a26"/></linearGradient>' +
@@ -133,26 +150,38 @@
     return pts2d(ps);
   }
 
-  // Roof plane: gingerbread underneath, then rows of green piped squiggle laid one line at a time,
-  // ridge to eave. Rows don't quite meet everywhere, so bits of gingerbread peek through.
-  function greenRoof(poly, r0, r1, e0, e1, id, cols, base) {
+  // A piped line drawn as a round tube of icing lit from the top-left:
+  // soft shadow on the cookie, darker sides, lighter crown, a narrow wet-looking glint.
+  function tube(d, w, c) {
+    var o = function (k) { return ' transform="translate(' + (-k * w).toFixed(2) + " " + (-k * w).toFixed(2) + ')"'; };
+    var p = function (col, width, extra) { return '<path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="' + width.toFixed(2) + '" stroke-linecap="round" stroke-linejoin="round"' + (extra || "") + "/>"; };
+    return '<g filter="url(#blurS)" opacity=".5">' + p("#2a1305", w * 1.05, ' transform="translate(' + (w * .28).toFixed(2) + " " + (w * .42).toFixed(2) + ')"') + "</g>" +
+      p(c[0], w) +
+      '<g filter="url(#blurT)">' + p(c[1], w * 0.78, o(0.07)) + p(c[2], w * 0.5, o(0.15)) + "</g>" +
+      '<g filter="url(#blurH)">' + p(c[3], w * 0.16, o(0.24) + ' opacity=".55"') + "</g>";
+  }
+  var GREEN = ["#1d6524", "#2b7f32", "#3e9944", "#c4ecc0"];
+  var WHITE = ["#cfc2ab", "#ebe2d2", "#faf6ee", "#ffffff"];
+  window.tubeIcing = function (d, w, c) { return '<g filter="url(#frost)">' + tube(d, w, c || WHITE) + "</g>"; };
+
+  // Roof plane: baked gingerbread underneath, then rows of green piped squiggle laid one line at a
+  // time, ridge to eave. Each new row sits on (and shadows) the one above; small gaps show the cookie.
+  function greenRoof(poly, r0, r1, e0, e1, id, shade) {
     var cid = "roofclip-" + id + "-" + Math.round(rnd() * 1e6);
     var g = '<clipPath id="' + cid + '"><path d="M' + poly + 'z"/></clipPath><g clip-path="url(#' + cid + ')">';
-    g += '<path d="M' + poly + 'z" fill="url(#' + base + ')"/><path d="M' + poly + 'z" fill="url(#speck)"/>';
+    g += '<path d="M' + poly + 'z" fill="#a8632e" filter="url(#bake)"/>';
     var slope = [e0[0] - r0[0], e0[1] - r0[1]], depth = Math.hypot(slope[0], slope[1]);
-    var amp = 6.6, rows = "", d = amp * 0.5;
+    var amp = 6.2, rows = "", d = amp * 0.4;
     while (d < depth + amp) {
       var t = d / depth, a = lerp(r0, e0, t), b = lerp(r1, e1, t);
       var dx = b[0] - a[0], dy = b[1] - a[1];
       a = [a[0] - dx * 0.06, a[1] - dy * 0.06]; b = [b[0] + dx * 0.06, b[1] + dy * 0.06];
-      var dp = serp(a, b, slope, amp, 6.6, 0.4);
-      // darker edge under each pass so every swing of the line reads on its own
-      rows += '<path d="' + dp + '" fill="none" stroke="#17501c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>';
-      rows += '<path d="' + dp + '" fill="none" stroke="' + cols[Math.floor(rnd() * cols.length)] + '" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>';
-      d += amp * 2 + 1.6 + rnd() * 2.2;
+      rows += tube(serp(a, b, slope, amp, 7.6, 0.4), 5.4 + rnd() * 0.5, GREEN);
+      d += amp * 2 + 0.6 + rnd() * 2.4;
     }
-    g += '<g filter="url(#icingRoof)">' + rows + '</g></g>';
-    return g;
+    g += '<g filter="url(#frost)">' + rows + "</g>";
+    if (shade) g += '<path d="M' + poly + 'z" fill="#000" opacity="' + shade + '"/>';
+    return g + "</g>";
   }
 
   // 3/4 view house --------------------------------------------------------
@@ -179,15 +208,15 @@
     var o = 9; // overhang
     var pk = [PK[0], PK[1] - 4], pkb = add(pk), eL = [TL[0] - o, TL[1] + 4], eR = [TR[0] + o, TR[1] + 4];
     s += '<path d="M' + P([pk, pkb, add(eL), eL]) + 'z" fill="#1d5a22"/>';
-    s += greenRoof(P([pk, pkb, add(eL), eL]), pk, pkb, eL, add(eL), "bk", ["#226a28", "#25702b"], "roofB");
+    s += greenRoof(P([pk, pkb, add(eL), eL]), pk, pkb, eL, add(eL), "bk", 0.25);
     s += '<path d="M' + P([eR, add(eR), [add(eR)[0], add(eR)[1] + 7], [eR[0], eR[1] + 7]]) + 'z" fill="url(#edge)"/>';
-    s += greenRoof(P([pk, pkb, add(eR), eR]), pk, pkb, eR, add(eR), "fr", ["#2f8f35", "#33943a", "#2b8631"], "roofA");
-    s += icing(pipe(serp(eR, add(eR), [0, 1], 3.6, 3.6, 0.35), 3.6) + pipe(serp(pk, pkb, [0, 1], 3, 3.4, 0.35), 3.6));
+    s += greenRoof(P([pk, pkb, add(eR), eR]), pk, pkb, eR, add(eR), "fr", 0);
+    s += tubeIcing(serp(eR, add(eR), [0, 1], 3.8, 4, 0.35), 4.4) + tubeIcing(serp(pk, pkb, [0, 1], 3.2, 3.8, 0.35), 4.4);
     // Front gable wall
     s += '<path d="M' + P([BL, BR, TR, PK, TL]) + 'z" fill="url(#wallFront)"/><path d="M' + P([BL, BR, TR, PK, TL]) + 'z" fill="url(#speck)"/>';
     // Front roof edge (thickness band following gable)
     s += '<path d="M' + P([eL, pk, eR, [eR[0], eR[1] + 7], [pk[0], pk[1] + 8], [eL[0], eL[1] + 7]]) + 'z" fill="url(#edge)"/>';
-    s += icing(pipe(serp(eL, pk, [pk[1] - eL[1], eL[0] - pk[0]], 3.6, 3.6, 0.35), 3.6) + pipe(serp(pk, eR, [eR[1] - pk[1], pk[0] - eR[0]], 3.6, 3.6, 0.35), 3.6));
+    s += tubeIcing(serp(eL, pk, [pk[1] - eL[1], eL[0] - pk[0]], 3.8, 4, 0.35), 4.4) + tubeIcing(serp(pk, eR, [eR[1] - pk[1], pk[0] - eR[0]], 3.8, 4, 0.35), 4.4);
     // Round gable window
     s += '<circle cx="75" cy="108" r="9" fill="url(#glow)"/>';
     s += icing(pipe("M66 108a9 9 0 1 0 18 0a9 9 0 1 0 -18 0", 2.4) + pipe(line([75, 99.5], [75, 116.5], .3) + line([66.5, 108], [83.5, 108], .3), 1.4));
