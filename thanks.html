@@ -13,7 +13,7 @@
   <main class="page">
     <div class="card" style="margin-top: 40px">
       <div class="card-inner center" data-holly>
-        <svg class="big-man" aria-hidden="true"><use href="#gb-man"/></svg>
+        <div id="house"></div>
         <h1 class="script" style="color: var(--red-dark); font-size: 3rem; margin: 6px 0 0">Thank you for voting!</h1>
         <p class="countdown">Going back in <span id="secs">3</span>...</p>
         <a class="btn" href="/" id="back">Back to voting</a>
@@ -23,6 +23,11 @@
 
   <script src="config.js"></script>
   <script src="decor.js"></script>
+  <script src="houses.js"></script>
+  <script>
+    document.getElementById("house").innerHTML = houseIso({ cls: "thanks-house" });
+    pipeBorder(document.querySelector(".card"));
+  </script>
   <script>
     (function () {
       var n = 3;
