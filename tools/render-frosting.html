@@ -141,17 +141,66 @@ function render() {
   });
   res.roof = roofOut.toDataURL("image/png");
 
-  // ---- White trim along the roof edges and ridge (drawn over the front gable) ----
+  // ---- White trim: thick piped loops hanging off the roof edges, like a real iced gingerbread
+  // house. Each loop is one continuous line that swings down, curls back and comes up across
+  // itself, so the strand coming back up sits on top of the strand going down. ----
+  var MAXH = 1.4;
   var hc = canvas(), hx = hc.getContext("2d"); hx.fillStyle = "#000"; hx.fillRect(0, 0, W, H);
-  function edge(a, b, dir, amp, pitch, w) { tubeHeight(hx, serp(a, b, dir, amp, pitch, 0.35), w, 1); }
-  edge(eR, add(eR), [0, 1], 3.6, 3.8, 4.4);
-  edge(pk, pkb, [0, 1], 2.8, 3.6, 4.2);
-  edge(eL, pk, [pk[1] - eL[1], eL[0] - pk[0]], 3.6, 3.8, 4.4);
-  edge(pk, eR, [eR[1] - pk[1], pk[0] - eR[0]], 3.6, 3.8, 4.4);
+  function smooth(e0, e1, x) { var t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t); }
+  // Points with an extra "elevation" value: later parts of each loop ride higher so they
+  // read as piped over the earlier part where they cross.
+  function loopPath(a, b, v, pitch, R, Hh, off) {
+    var L = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L;
+    var vl = Math.hypot(v[0], v[1]), vx = v[0] / vl, vy = v[1] / vl;
+    var n = Math.max(1, Math.round(L / pitch)), p = L / n, ps = [];
+    for (var i = 0; i < n; i++) {
+      var Hi = Hh * (1 + j(0.3)), Ri = R * (1 + j(0.16)), sk = j(0.5);
+      for (var t = 0; t <= Math.PI * 2 + 1e-6; t += 0.05) {
+        var sp = t / (Math.PI * 2);
+        var x = p * (i + sp) + Ri * Math.sin(t) + sk * Math.sin(t / 2) * Math.sin(t / 2);
+        var y = Hi * (1 - Math.cos(t)) / 2 - off;
+        var e = 0.38 * sp * (1 - smooth(0.8, 1, sp));
+        ps.push([a[0] + ux * x + vx * y, a[1] + uy * x + vy * y, e]);
+      }
+    }
+    return ps;
+  }
+  function loopTube(pts, w, hScale) {
+    var N = 16, ph = rnd() * 6, ws = [];
+    for (var k = 0; k < pts.length; k++) ws.push(w * (1 + 0.1 * Math.sin(k * 0.05 + ph)));
+    hx.lineCap = "round"; hx.lineJoin = "round"; hx.globalCompositeOperation = "lighten";
+    for (var i = 0; i < N; i++) {
+      var r = 1 - i / N, hh = Math.pow(1 - r * r, 0.5) * hScale;
+      for (var k = 0; k < pts.length - 1; k++) {
+        var g = Math.round(Math.min(1, (hh + pts[k][2]) / MAXH) * 255);
+        hx.strokeStyle = "rgb(" + g + "," + g + "," + g + ")";
+        hx.lineWidth = Math.max(1, ws[k] * S * r);
+        hx.beginPath(); hx.moveTo(pts[k][0] * S, pts[k][1] * S); hx.lineTo(pts[k + 1][0] * S, pts[k + 1][1] * S); hx.stroke();
+      }
+    }
+  }
+  function hang(a, b, grav) {
+    // edge normal on the side that faces down, blended with gravity so loops droop
+    var dx = b[0] - a[0], dy = b[1] - a[1], nl = Math.hypot(dx, dy), nx = -dy / nl, ny = dx / nl;
+    if (ny < 0) { nx = -nx; ny = -ny; }
+    return [nx * (1 - grav), ny * (1 - grav) + grav];
+  }
+  // a heavy bead of icing along each edge first, then the hanging loops piped over it
+  function bead(a, b, w) { var ps = []; for (var t = 0; t <= 1.0001; t += 0.01) { var q = lerp(a, b, t); ps.push([q[0], q[1], 0]); } loopTube(ps, w, 0.9); }
+  bead(pk, pkb, 5.2); bead(eR, add(eR), 5.4); bead(eL, pk, 5.4); bead(pk, eR, 5.4);
+  loopTube(loopPath(pk, pkb, [0, 1], 4.6, 1.9, 5.5, 2.6), 4.4, 1.1);
+  loopTube(loopPath(eR, add(eR), [0.15, 1], 6.8, 2.2, 11.5, 2.0), 5.0, 1);
+  loopTube(loopPath(eL, pk, hang(eL, pk, 0.8), 6.8, 2.2, 11.5, 2.0), 5.0, 1);
+  loopTube(loopPath(pk, eR, hang(pk, eR, 0.8), 6.8, 2.2, 11.5, 2.0), 5.0, 1);
   var mask = canvas(), mx = mask.getContext("2d"); mx.fillStyle = "#000"; mx.fillRect(0, 0, W, H);
-  var img = shade(hc, mask, { radius: 2.0, blur: 1.3, amb: 0.52, dif: 0.56, spec1: 0.07, spec2: 0.03, lo: [214, 204, 186], hi: [252, 248, 240], dim: 1, alpha: true });
+  var img = shade(hc, mask, { radius: 3.6, blur: 1.0, amb: 0.5, dif: 0.6, spec1: 0.1, spec2: 0.05, lo: [205, 194, 174], hi: [253, 250, 243], dim: 1, alpha: true });
   var tc = canvas(); tc.getContext("2d").putImageData(img, 0, 0);
-  res.trim = tc.toDataURL("image/png");
+  // soft shadow the trim casts onto the wall below it (light comes from the upper left)
+  var sc2 = canvas(), sx2 = sc2.getContext("2d");
+  sx2.filter = "blur(" + (S * 1.4) + "px)"; sx2.drawImage(tc, S * 1.6, S * 2.2); sx2.filter = "none";
+  sx2.globalCompositeOperation = "source-in"; sx2.fillStyle = "rgba(60,30,10,0.55)"; sx2.fillRect(0, 0, W, H);
+  sx2.globalCompositeOperation = "source-over"; sx2.drawImage(tc, 0, 0);
+  res.trim = sc2.toDataURL("image/png");
   return res;
 }
 window.result = render();
