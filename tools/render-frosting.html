@@ -2,7 +2,7 @@
 <html><body>
 <script>
 // Renders the gingerbread house roof frosting as a lit height map (3D-style shading per pixel).
-// Run tools/render-frosting.js to regenerate img/roof.png and img/trim.png.
+// Run tools/render-frosting.js to regenerate img/roof.png, img/trim.png and img/wall.png.
 // Geometry matches houseIso() in houses.js (viewBox 0 0 220 225).
 var S = 4, W = 220 * S, H = 225 * S;
 var seed = 17;
@@ -201,6 +201,57 @@ function render() {
   sx2.globalCompositeOperation = "source-in"; sx2.fillStyle = "rgba(60,30,10,0.55)"; sx2.fillRect(0, 0, W, H);
   sx2.globalCompositeOperation = "source-over"; sx2.drawImage(tc, 0, 0);
   res.trim = sc2.toDataURL("image/png");
+
+  // ---- Wall piping, copied from the photo: a thick ring and a halo of dots around the round
+  // window, cursive S swirls on both sides of it, a dotted frame around the door, an outlined
+  // door with an S on it, and a line of icing down each corner. Same lit height map as the trim. ----
+  hx.globalCompositeOperation = "source-over"; hx.fillStyle = "#000"; hx.fillRect(0, 0, W, H);
+  function pts(list) { return list.map(function (q) { return [q[0], q[1], q[2] || 0]; }); }
+  function wob(ps, a) { return ps.map(function (q) { return [q[0] + j(a), q[1] + j(a), q[2]]; }); }
+  function ellipse(cx, cy, rx, ry) { var ps = []; for (var t = 0; t <= Math.PI * 2 + 0.12; t += 0.04) ps.push([cx + rx * Math.cos(t), cy + ry * Math.sin(t), t > Math.PI * 2 ? 0.08 : 0]); return ps; }
+  function seg(a, b) { var ps = [], n = Math.max(2, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.4)); for (var i = 0; i <= n; i++) { var q = lerp(a, b, i / n); ps.push([q[0], q[1], 0]); } return ps; }
+  function chain(list) { var ps = []; for (var i = 0; i < list.length - 1; i++) ps = ps.concat(seg(list[i], list[i + 1])); return ps; }
+  function dot(x, y, w) { loopTube([[x, y, 0], [x + 0.05, y + 0.05, 0]], w * (1 + j(0.15)), 1); }
+  function dotRing(cx, cy, rx, ry, n, w) { for (var i = 0; i < n; i++) { var t = i / n * Math.PI * 2; dot(cx + rx * Math.cos(t) + j(0.3), cy + ry * Math.sin(t) + j(0.3), w); } }
+  function dotLine(a, b, n, w) { for (var i = 0; i < n; i++) { var q = lerp(a, b, n > 1 ? i / (n - 1) : 0.5); dot(q[0] + j(0.3), q[1] + j(0.3), w); } }
+  // A cursive "S": top bowl opens right, bottom bowl opens left, both ends curl in. Slanted like handwriting.
+  function swirl(cx, cy, h, rot, flip) {
+    var r = h / 4, ps = [], f = flip ? -1 : 1;
+    for (var a = -0.35; a >= -Math.PI * 1.5; a -= 0.05) ps.push([r * 1.05 * Math.cos(a), -r + r * Math.sin(a)]);
+    for (var a = -Math.PI / 2; a <= Math.PI * 1.15; a += 0.05) ps.push([r * 1.05 * Math.cos(a), r + r * Math.sin(a)]);
+    var c = Math.cos(rot), sn = Math.sin(rot);
+    return ps.map(function (q, i) { var x = q[0] * f - q[1] * 0.22, y = q[1]; return [cx + x * c - y * sn, cy + x * sn + y * c, 0.1 * i / ps.length]; });
+  }
+  // round window
+  loopTube(wob(ellipse(75, 108, 8.4, 10), 0.12), 3.8, 1.05);
+  dotRing(75, 108, 13.8, 15.6, 20, 2.8);
+  // swirls: a row of three along the left slope, two pairs on the right
+  [[39, 143, 0.5], [48, 138.5, 0.5], [57, 134, 0.5]].forEach(function (q) { loopTube(wob(swirl(q[0], q[1], 11, q[2] * 0.6, false), 0.08), 2.7, 1.05); });
+  [[95, 132, -0.3], [104, 135, -0.3], [102, 147, -0.3], [111, 150, -0.3]].forEach(function (q) { loopTube(wob(swirl(q[0], q[1], 10.5, q[2] * 0.6, false), 0.08), 2.7, 1.05); });
+  // dotted frame around the door
+  dotLine([55, 160], [95, 160], 12, 2.9);
+  dotLine([55, 164], [55, 197], 9, 2.9);
+  dotLine([95, 164], [95, 197], 9, 2.9);
+  // door outline and the S on the door
+  loopTube(wob(chain([[65, 200], [65, 172], [85, 172], [85, 200]]), 0.1), 3.2, 1);
+  loopTube(wob(swirl(78, 188, 7, 0, false), 0.06), 2.1, 0.95);
+  // icing down the front corners
+  loopTube(wob(seg([30.5, 135], [30.5, 199]), 0.15), 3, 0.9);
+  loopTube(wob(seg([119.5, 132], [119.5, 199]), 0.15), 3, 0.9);
+  // side-wall windows: piped frames with a cross bar
+  [0.22, 0.6].forEach(function (f) {
+    var a = lerp(TR, add(TR), f), o = [a[0], a[1] + 20];
+    var q = [o, [o[0] + 18, o[1] - 8], [o[0] + 18, o[1] + 14], [o[0], o[1] + 22]];
+    loopTube(wob(chain([q[0], q[1], q[2], q[3], q[0], lerp(q[0], q[1], 0.15)]), 0.1), 2.6, 0.9);
+    loopTube(wob(seg(lerp(q[0], q[1], 0.5), lerp(q[3], q[2], 0.5)), 0.1), 1.7, 0.8);
+  });
+  img = shade(hc, mask, { radius: 3.6, blur: 1.0, amb: 0.5, dif: 0.6, spec1: 0.12, spec2: 0.06, lo: [205, 194, 174], hi: [253, 250, 243], dim: 1, alpha: true });
+  var wc = canvas(); wc.getContext("2d").putImageData(img, 0, 0);
+  var sc3 = canvas(), sx3 = sc3.getContext("2d");
+  sx3.filter = "blur(" + (S * 0.8) + "px)"; sx3.drawImage(wc, S * 0.8, S * 1.1); sx3.filter = "none";
+  sx3.globalCompositeOperation = "source-in"; sx3.fillStyle = "rgba(60,30,10,0.5)"; sx3.fillRect(0, 0, W, H);
+  sx3.globalCompositeOperation = "source-over"; sx3.drawImage(wc, 0, 0);
+  res.wall = sc3.toDataURL("image/png");
   return res;
 }
 window.result = render();

@@ -124,7 +124,6 @@
       var a = lerp(TR, add(TR), w[0]), o = [a[0], a[1] + 20];
       var q = [o, [o[0] + 18, o[1] - 8], [o[0] + 18, o[1] + 14], [o[0], o[1] + 22]];
       s += '<path d="M' + P(q) + 'z" fill="url(#glow)"/>';
-      s += icing(pipe("M" + P(q) + "Z", 2.3) + pipe(line(lerp(q[0], q[1], .5), lerp(q[3], q[2], .5), .4), 1.5));
     });
     // Roof: back-left plane (darker), right plane (lit), with thickness
     var o = 9; // overhang
@@ -136,19 +135,12 @@
     s += '<path d="M' + P([BL, BR, TR, PK, TL]) + 'z" fill="url(#wallFront)"/><path d="M' + P([BL, BR, TR, PK, TL]) + 'z" fill="url(#speck)"/>';
     // Front roof edge (thickness band following gable)
     s += '<path d="M' + P([eL, pk, eR, [eR[0], eR[1] + 7], [pk[0], pk[1] + 8], [eL[0], eL[1] + 7]]) + 'z" fill="url(#edge)"/>';
+    // Round gable window and door (their white piping is in wall.png)
+    s += '<ellipse cx="75" cy="108" rx="8.4" ry="10" fill="url(#glow)"/>';
+    s += '<rect x="65" y="172" width="20" height="28" fill="#a9622a"/><rect x="65" y="172" width="20" height="28" fill="url(#speck)"/>';
+    // Wall piping (swirls, dots, outlines), pre-rendered in 3D like the roof trim.
+    s += '<image href="/img/wall.png" x="0" y="0" width="220" height="225" preserveAspectRatio="none"/>';
     s += '<image href="/img/trim.png" x="0" y="0" width="220" height="225" preserveAspectRatio="none"/>';
-    // Round gable window
-    s += '<circle cx="75" cy="108" r="9" fill="url(#glow)"/>';
-    s += icing(pipe("M66 108a9 9 0 1 0 18 0a9 9 0 1 0 -18 0", 2.4) + pipe(line([75, 99.5], [75, 116.5], .3) + line([66.5, 108], [83.5, 108], .3), 1.4));
-    // Door
-    s += '<path d="M62 200v-30a13 13 0 0 1 26 0v30z" fill="#5a2c0f"/>';
-    s += icing(pipe("M62 200v-30a13 13 0 0 1 26 0v30", 2.5) + '<circle cx="82" cy="184" r="1.8"/>' + pipe(scallops([56, 150], [94, 150], 2.5, 4, 1), 2.2));
-    // Front windows
-    [[36, 150], [98, 150]].forEach(function (w) {
-      s += '<rect x="' + w[0] + '" y="' + w[1] + '" width="16" height="18" rx="2" fill="url(#glow)"/>';
-      s += icing(pipe("M" + w[0] + " " + w[1] + "h16v18h-16z", 2.2) + pipe(line([w[0] + 8, w[1] + 1], [w[0] + 8, w[1] + 17], .3), 1.4));
-    });
-    s += icing(pipe(zigzag(BL, BR, 4, 10), 2) + pipe(zigzag(BR, add(BR), 4, 8), 2) + dots(TL, BL, 8, 1.8) + dots(TR, BR, 8, 1.8));
     // Gumdrops on ridge
     for (var i = 0; i < 5; i++) { var g = lerp(pk, pkb, (i + 0.5) / 5); s += gumdrop(g[0], g[1] - 6, 0.6, gums[i % gums.length]); }
     s += gumdrop(eL[0] + 2, eL[1] - 2, .55, gums[2]) + gumdrop(BL[0] - 4, BL[1] - 4, .6, gums[0]) + gumdrop(add(BR)[0] + 2, add(BR)[1] - 4, .6, gums[1]);
