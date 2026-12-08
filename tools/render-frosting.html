@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html><body>
+<script>
+// Renders the gingerbread house roof frosting as a lit height map (3D-style shading per pixel).
+// Run tools/render-frosting.js to regenerate img/roof.png and img/trim.png.
+// Geometry matches houseIso() in houses.js (viewBox 0 0 220 225).
+var S = 4, W = 220 * S, H = 225 * S;
+var seed = 17;
+function rnd() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+function j(a) { return (rnd() - 0.5) * a; }
+function lerp(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; }
+
+// Back-and-forth piped squiggle (one continuous line), as points.
+// "tpl" is a shared row shape so every row follows the one above it; "wob" is how far
+// this particular row is allowed to drift from that shape (kept tiny on the roof).
+function makeTemplate() { var t = { amps: [], wv: rnd() * 6 }; for (var i = 0; i < 400; i++) t.amps.push(0.85 + rnd() * 0.25); return t; }
+function serp(a, b, dir, amp, pitch, lean, tpl, wob) {
+  tpl = tpl || makeTemplate(); wob = wob === undefined ? 1 : wob;
+  var L = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L;
+  var dl = Math.hypot(dir[0], dir[1]), vx = dir[0] / dl, vy = dir[1] / dl;
+  var k = pitch / Math.PI, T = L / k, ps = [], A = amp, half = -1;
+  var wv = tpl.wv + j(0.4) * wob, ph = j(0.5) * wob;
+  for (var t = 0; t <= T; t += 0.08) {
+    var h = Math.floor(t / Math.PI);
+    if (h !== half) { half = h; A = amp * tpl.amps[h % tpl.amps.length] * (1 + j(0.08) * wob); }
+    var tt = t + ph;
+    var sn = Math.sin(tt), y = A * (sn < 0 ? -1 : 1) * Math.pow(Math.abs(sn), 0.6), x = k * t + y * (lean ? lean + 0.12 * Math.sin(t * 0.13 + wv) : 0);
+    y += amp * 0.18 * Math.sin(t * 0.06 + wv * 2);
+    ps.push([a[0] + ux * x + vx * y, a[1] + uy * x + vy * y]);
+  }
+  return ps;
+}
+
+var V = [68, -30];
+function add(p) { return [p[0] + V[0], p[1] + V[1]]; }
+var TL = [30, 125], TR = [120, 125], PK = [75, 72];
+var pk = [75, 68], pkb = add(pk), eL = [21, 129], eR = [129, 129];
+
+function canvas() { var c = document.createElement("canvas"); c.width = W; c.height = H; return c; }
+
+// Draw a tube into the height canvas: nested strokes approximating a slightly slumped round
+// profile, max-blended. Width swells and thins along the line like real piping pressure.
+function tubeHeight(ctx, pts, w, hScale) {
+  var N = 14, ph = rnd() * 6, ph2 = rnd() * 6, ws = [];
+  for (var k = 0; k < pts.length; k++) ws.push(w * (1 + 0.13 * Math.sin(k * 0.045 + ph) + 0.07 * Math.sin(k * 0.17 + ph2)));
+  ctx.lineCap = "round"; ctx.lineJoin = "round";
+  ctx.globalCompositeOperation = "lighten";
+  for (var i = 0; i < N; i++) {
+    var r = 1 - i / N, hh = Math.pow(1 - r * r, 0.42) * hScale;
+    var g = Math.round(Math.min(1, hh) * 255);
+    ctx.strokeStyle = "rgb(" + g + "," + g + "," + g + ")";
+    for (var k = 0; k < pts.length - 1; k += 1) {
+      ctx.lineWidth = Math.max(1, ws[k] * S * r);
+      ctx.beginPath();
+      ctx.moveTo(pts[k][0] * S, pts[k][1] * S);
+      ctx.lineTo(pts[k + 1][0] * S, pts[k + 1][1] * S);
+      ctx.stroke();
+    }
+  }
+}
+
+function poly(ctx, ps) { ctx.beginPath(); ctx.moveTo(ps[0][0] * S, ps[0][1] * S); for (var i = 1; i < ps.length; i++) ctx.lineTo(ps[i][0] * S, ps[i][1] * S); ctx.closePath(); }
+
+// Light the height map and return an RGBA image.
+function shade(hc, mask, opt) {
+  var hctx = hc.getContext("2d");
+  var soft = canvas(), sc = soft.getContext("2d"); sc.filter = "blur(" + (opt.blur * S / 6) + "px)"; sc.drawImage(hc, 0, 0);
+  var big = canvas(), bc = big.getContext("2d"); bc.filter = "blur(" + (S * 2.2) + "px)"; bc.drawImage(hc, 0, 0);
+  var h = sc.getImageData(0, 0, W, H).data, hb = bc.getImageData(0, 0, W, H).data;
+  var m = mask.getContext("2d").getImageData(0, 0, W, H).data;
+  var out = new ImageData(W, H), o = out.data;
+  var R = opt.radius * S; // height 1.0 == this many pixels
+  var hf = new Float32Array(W * H);
+  for (var i = 0; i < W * H; i++) {
+    var x = i % W, y = (i / W) | 0;
+    // sugar grain + gentle lumpiness
+    var n = Math.sin(x * 0.091 * 6 / S + Math.sin(y * 0.05 * 6 / S) * 2) * Math.sin(y * 0.083 * 6 / S + Math.sin(x * 0.04 * 6 / S) * 2);
+    var gr = ((Math.sin(x * 12.9898 + y * 78.233) * 43758.5453) % 1);
+    hf[i] = h[i * 4] / 255 * (1 + 0.04 * n) + gr * 0.004;
+  }
+  var L = [-0.42, -0.58, 0.7], ll = Math.hypot(L[0], L[1], L[2]); L = [L[0] / ll, L[1] / ll, L[2] / ll];
+  var Hv = [L[0], L[1], L[2] + 1], hl = Math.hypot(Hv[0], Hv[1], Hv[2]); Hv = [Hv[0] / hl, Hv[1] / hl, Hv[2] / hl];
+  var lxy = Math.hypot(L[0], L[1]), tanE = L[2] / lxy, dx = L[0] / lxy, dy = L[1] / lxy;
+  for (var y = 1; y < H - 1; y++) for (var x = 1; x < W - 1; x++) {
+    var i = y * W + x, a = m[i * 4 + 3];
+    if (!a) continue;
+    var c = hf[i];
+    var nx = (hf[i - 1] - hf[i + 1]) * 0.5 * R, ny = (hf[i - W] - hf[i + W]) * 0.5 * R, nz = 1;
+    var nl = Math.hypot(nx, ny, nz); nx /= nl; ny /= nl; nz /= nl;
+    var diff = Math.max(0, nx * L[0] + ny * L[1] + nz * L[2]);
+    var nh = Math.max(0, nx * Hv[0] + ny * Hv[1] + nz * Hv[2]);
+    var spec = Math.pow(nh, 24) * opt.spec1 + Math.pow(nh, 110) * opt.spec2;
+    // soft cast shadow: is there taller frosting toward the light?
+    var sh = 0;
+    for (var k = 1; k <= 10; k++) {
+      var st = 2.2 * S / 6, sx = Math.round(x + dx * k * st), sy = Math.round(y + dy * k * st);
+      if (sx < 0 || sy < 0 || sx >= W || sy >= H) break;
+      var rise = (hf[sy * W + sx] - c) * R - k * st * tanE;
+      if (rise > 0) sh = Math.max(sh, Math.min(1, rise / (4 * S / 6)));
+    }
+    var ao = Math.min(0.55, Math.max(0, (hb[i * 4] / 255 - c) * 1.5));
+    var lit = (opt.amb + opt.dif * diff) * (1 - ao) * (1 - 0.45 * sh);
+    var t = Math.min(1, c * 1.1);
+    for (var ch = 0; ch < 3; ch++) {
+      var alb = opt.lo[ch] + (opt.hi[ch] - opt.lo[ch]) * t;
+      o[i * 4 + ch] = Math.min(255, alb * lit * opt.dim + spec * 255);
+    }
+    o[i * 4 + 3] = opt.alpha ? Math.max(0, Math.min(a, (h[i * 4] - 4) * 6)) : a;
+    if (!o[i * 4 + 3]) { o[i * 4] = o[i * 4 + 1] = o[i * 4 + 2] = 0; }
+  }
+  return out;
+}
+
+function render() {
+  var res = {};
+  // ---- Roof: full green coverage, rows piped ridge -> eave, one continuous squiggle each ----
+  var roofOut = canvas(), ro = roofOut.getContext("2d");
+  [["back", eL, 0.8], ["front", eR, 1]].forEach(function (pl) {
+    var e0 = pl[1], e1 = add(e0), plane = [pk, pkb, e1, e0];
+    var hc = canvas(), hx = hc.getContext("2d");
+    hx.fillStyle = "#000"; hx.fillRect(0, 0, W, H);
+    // a smoothed under-layer of frosting so no cookie shows
+    poly(hx, plane); hx.fillStyle = "rgb(70,70,70)"; hx.fill();
+    var slope = [e0[0] - pk[0], e0[1] - pk[1]], depth = Math.hypot(slope[0], slope[1]);
+    // Rows are laid ridge -> eave. Every row is the same wavy line (no lean, so each swing runs
+    // straight along the roof's slope), nested directly against the row above it: rows are one
+    // icing-line apart, so each one rests on the previous along its whole length.
+    // Each row is a hair different (tiny size and phase drift) so it never looks copy-pasted.
+    var amp = 2.5, tw = 3.5, tpl = { amps: [1], wv: rnd() * 6 }, d = -amp * 2;
+    while (d < depth + amp * 2) {
+      var t = d / depth, a = lerp(pk, e0, t), b = lerp(pkb, e1, t);
+      var ddx = b[0] - a[0], ddy = b[1] - a[1];
+      a = [a[0] - ddx * 0.08, a[1] - ddy * 0.08]; b = [b[0] + ddx * 0.08, b[1] + ddy * 0.08];
+      tubeHeight(hx, serp(a, b, slope, amp * (1 + j(0.04)), 4.3, 0, tpl, 0.06), tw * (1 + j(0.03)), 0.97 + j(0.03));
+      d += tw * 0.92 * (1 + j(0.03));
+    }
+    var mask = canvas(), mx = mask.getContext("2d"); poly(mx, plane); mx.fillStyle = "#000"; mx.fill();
+    var img = shade(hc, mask, { radius: 2.4, blur: 1.3, amb: 0.36, dif: 0.78, spec1: 0.13, spec2: 0.1, lo: [24, 92, 34], hi: [58, 150, 62], dim: pl[2] });
+    var tmp = canvas(); tmp.getContext("2d").putImageData(img, 0, 0);
+    ro.drawImage(tmp, 0, 0);
+  });
+  res.roof = roofOut.toDataURL("image/png");
+
+  // ---- White trim: thick piped loops hanging off the roof edges, like a real iced gingerbread
+  // house. Each loop is one continuous line that swings down, curls back and comes up across
+  // itself, so the strand coming back up sits on top of the strand going down. ----
+  var MAXH = 1.4;
+  var hc = canvas(), hx = hc.getContext("2d"); hx.fillStyle = "#000"; hx.fillRect(0, 0, W, H);
+  function smooth(e0, e1, x) { var t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t); }
+  // Points with an extra "elevation" value: later parts of each loop ride higher so they
+  // read as piped over the earlier part where they cross.
+  function loopPath(a, b, v, pitch, R, Hh, off) {
+    var L = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L;
+    var vl = Math.hypot(v[0], v[1]), vx = v[0] / vl, vy = v[1] / vl;
+    var n = Math.max(1, Math.round(L / pitch)), p = L / n, ps = [];
+    for (var i = 0; i < n; i++) {
+      var Hi = Hh * (1 + j(0.3)), Ri = R * (1 + j(0.16)), sk = j(0.5);
+      for (var t = 0; t <= Math.PI * 2 + 1e-6; t += 0.05) {
+        var sp = t / (Math.PI * 2);
+        var x = p * (i + sp) + Ri * Math.sin(t) + sk * Math.sin(t / 2) * Math.sin(t / 2);
+        var y = Hi * (1 - Math.cos(t)) / 2 - off;
+        var e = 0.38 * sp * (1 - smooth(0.8, 1, sp));
+        ps.push([a[0] + ux * x + vx * y, a[1] + uy * x + vy * y, e]);
+      }
+    }
+    return ps;
+  }
+  function loopTube(pts, w, hScale) {
+    var N = 16, ph = rnd() * 6, ws = [];
+    for (var k = 0; k < pts.length; k++) ws.push(w * (1 + 0.1 * Math.sin(k * 0.05 + ph)));
+    hx.lineCap = "round"; hx.lineJoin = "round"; hx.globalCompositeOperation = "lighten";
+    for (var i = 0; i < N; i++) {
+      var r = 1 - i / N, hh = Math.pow(1 - r * r, 0.5) * hScale;
+      for (var k = 0; k < pts.length - 1; k++) {
+        var g = Math.round(Math.min(1, (hh + pts[k][2]) / MAXH) * 255);
+        hx.strokeStyle = "rgb(" + g + "," + g + "," + g + ")";
+        hx.lineWidth = Math.max(1, ws[k] * S * r);
+        hx.beginPath(); hx.moveTo(pts[k][0] * S, pts[k][1] * S); hx.lineTo(pts[k + 1][0] * S, pts[k + 1][1] * S); hx.stroke();
+      }
+    }
+  }
+  function hang(a, b, grav) {
+    // edge normal on the side that faces down, blended with gravity so loops droop
+    var dx = b[0] - a[0], dy = b[1] - a[1], nl = Math.hypot(dx, dy), nx = -dy / nl, ny = dx / nl;
+    if (ny < 0) { nx = -nx; ny = -ny; }
+    return [nx * (1 - grav), ny * (1 - grav) + grav];
+  }
+  // a heavy bead of icing along each edge first, then the hanging loops piped over it
+  function bead(a, b, w) { var ps = []; for (var t = 0; t <= 1.0001; t += 0.01) { var q = lerp(a, b, t); ps.push([q[0], q[1], 0]); } loopTube(ps, w, 0.9); }
+  bead(pk, pkb, 5.2); bead(eR, add(eR), 5.4); bead(eL, pk, 5.4); bead(pk, eR, 5.4);
+  loopTube(loopPath(pk, pkb, [0, 1], 4.6, 1.9, 5.5, 2.6), 4.4, 1.1);
+  loopTube(loopPath(eR, add(eR), [0.15, 1], 6.8, 2.2, 11.5, 2.0), 5.0, 1);
+  loopTube(loopPath(eL, pk, hang(eL, pk, 0.8), 6.8, 2.2, 11.5, 2.0), 5.0, 1);
+  loopTube(loopPath(pk, eR, hang(pk, eR, 0.8), 6.8, 2.2, 11.5, 2.0), 5.0, 1);
+  var mask = canvas(), mx = mask.getContext("2d"); mx.fillStyle = "#000"; mx.fillRect(0, 0, W, H);
+  var img = shade(hc, mask, { radius: 3.6, blur: 1.0, amb: 0.5, dif: 0.6, spec1: 0.1, spec2: 0.05, lo: [205, 194, 174], hi: [253, 250, 243], dim: 1, alpha: true });
+  var tc = canvas(); tc.getContext("2d").putImageData(img, 0, 0);
+  // soft shadow the trim casts onto the wall below it (light comes from the upper left)
+  var sc2 = canvas(), sx2 = sc2.getContext("2d");
+  sx2.filter = "blur(" + (S * 1.4) + "px)"; sx2.drawImage(tc, S * 1.6, S * 2.2); sx2.filter = "none";
+  sx2.globalCompositeOperation = "source-in"; sx2.fillStyle = "rgba(60,30,10,0.55)"; sx2.fillRect(0, 0, W, H);
+  sx2.globalCompositeOperation = "source-over"; sx2.drawImage(tc, 0, 0);
+  res.trim = sc2.toDataURL("image/png");
+  return res;
+}
+window.result = render();
+</script>
+</body></html>

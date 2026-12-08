@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gingerbread Vote Tallies</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="page">
+    <header class="title">
+      <h1>Vote Tallies</h1>
+      <p>Running totals for each advisory.</p>
+    </header>
+
+    <div class="card">
+      <div class="card-inner" id="tallies" data-holly>
+        <p class="center">Loading...</p>
+      </div>
+    </div>
+    <p class="meta" id="updated"></p>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="decor.js"></script>
+  <script src="houses.js"></script>
+  <script>pipeBorder(document.querySelector(".card"));</script>
+  <script>
+    (function () {
+      var box = document.getElementById("tallies");
+      var updated = document.getElementById("updated");
+      var holly = box.querySelector(".holly");
+
+      function render(rows) {
+        var byGrade = {};
+        rows.forEach(function (r) {
+          (byGrade[r.grade] = byGrade[r.grade] || []).push(r);
+        });
+        var frag = document.createDocumentFragment();
+        GRADES.forEach(function (g) {
+          var list = (byGrade[g] || []).slice().sort(function (a, b) {
+            return b.votes - a.votes || Number(a.advisory.split("-")[1]) - Number(b.advisory.split("-")[1]);
+          });
+          var max = list.reduce(function (m, r) { return Math.max(m, r.votes); }, 0);
+          var total = list.reduce(function (s, r) { return s + r.votes; }, 0);
+
+          var sec = document.createElement("section");
+          sec.className = "tally-grade";
+          var h = document.createElement("h2");
+          h.textContent = "Grade " + g + " ";
+          var sum = document.createElement("span");
+          sum.className = "sum";
+          sum.textContent = total + " vote" + (total === 1 ? "" : "s");
+          h.appendChild(sum);
+          sec.appendChild(h);
+
+          list.forEach(function (r) {
+            var row = document.createElement("div");
+            row.className = "tally-row" + (max > 0 && r.votes === max ? " lead" : "");
+            var name = document.createElement("span");
+            name.className = "name";
+            name.textContent = advisoryName(r.advisory);
+            var track = document.createElement("div");
+            track.className = "bar-track";
+            var bar = document.createElement("div");
+            bar.className = "bar";
+            bar.style.width = max ? (r.votes / max) * 100 + "%" : "0";
+            track.appendChild(bar);
+            var count = document.createElement("span");
+            count.className = "count";
+            count.textContent = r.votes;
+            row.appendChild(name);
+            row.appendChild(track);
+            row.appendChild(count);
+            sec.appendChild(row);
+          });
+          frag.appendChild(sec);
+        });
+        box.innerHTML = "";
+        if (holly) box.appendChild(holly);
+        box.appendChild(frag);
+        updated.textContent = "Updated at " + new Date().toLocaleTimeString() + ". Refreshes every 10 seconds.";
+      }
+
+      function load() {
+        rpc("get_tallies")
+          .then(render)
+          .catch(function () {
+            updated.textContent = "Couldn't load the latest totals. Trying again shortly.";
+          });
+      }
+
+      load();
+      setInterval(load, 10000);
+    })();
+  </script>
+</body>
+</html>
