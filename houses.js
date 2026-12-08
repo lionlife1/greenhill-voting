@@ -165,14 +165,29 @@
       var tx = q[0] - p[0], ty = q[1] - p[1], tl = Math.hypot(tx, ty) || 1, nx = ty / tl, ny = -tx / tl;
       ps.push([p[0] + nx * off + j(0.5), p[1] + ny * off + j(0.5)]);
     }
-    return pts2d(ps);
+    return ps;
+  }
+
+  // Splits a long piped line into short overlapping pieces, each filtered on its own.
+  // iPhone Safari stops drawing an SVG filter once its area gets too big, which cut the
+  // border off partway down tall cards.
+  function pipedPieces(ps, w, maxLen) {
+    var out = "", start = 0, len = 0;
+    for (var i = 1; i < ps.length; i++) {
+      len += Math.hypot(ps[i][0] - ps[i - 1][0], ps[i][1] - ps[i - 1][1]);
+      if (len >= maxLen || i === ps.length - 1) {
+        out += icing(pipe(pts2d(ps.slice(start, i + 1)), w));
+        start = i - 1; len = 0;
+      }
+    }
+    return out;
   }
 
   function drawBorder(el) {
     el.querySelectorAll(":scope > .pipe-border, :scope > .corner-gums").forEach(function (n) { n.remove(); });
     var w = el.offsetWidth, h = el.offsetHeight, m = 11;
     seed = 3;
-    var svg = '<svg class="pipe-border" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + " " + h + '" aria-hidden="true">' + icing(pipe(loopRect(m, m, w - 2 * m, h - 2 * m, 20, 5), 3.2)) + "</svg>";
+    var svg = '<svg class="pipe-border" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + " " + h + '" aria-hidden="true">' + pipedPieces(loopRect(m, m, w - 2 * m, h - 2 * m, 20, 5), 3.2, 160) + "</svg>";
     el.insertAdjacentHTML("afterbegin", svg);
     el.insertAdjacentHTML("beforeend", '<div class="corner-gums" aria-hidden="true">' + gumdropSvg("gR", "cg tl") + gumdropSvg("gG", "cg tr") + gumdropSvg("gG", "cg bl") + gumdropSvg("gR", "cg br") + "</div>");
   }
