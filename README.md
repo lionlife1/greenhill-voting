@@ -5,6 +5,9 @@ Static site on Vercel with a Supabase database.
 - `/` voting page
 - `/thanks` thank-you page (returns to voting after 3 seconds)
 - `/tallies` running totals by advisory
+- `/qr` QR code for faculty judges (links to `/judge`) and the list of judges
+- `/judge` faculty rubric scoring, one advisory at a time (swipe or tap Skip to skip one)
+- `/results` People's Choice podium for the whole school, rotating grade winners, and the judges' winners for Gingerbread People (grades 9 and 10) and Gingerbread House (grades 11 and 12)
 
 ## Renaming advisories
 
@@ -12,4 +15,8 @@ Edit the names in `config.js`. Keep 12 per grade in the same order, since votes 
 
 ## Database
 
-The schema is in `supabase/migrations/`. The browser can only call two functions: `cast_vote` (one vote per full name) and `get_tallies`. The tables themselves are not readable from the site.
+The schema is in `supabase/migrations/`. The browser can only call these functions: `cast_vote` (one vote per full name), `get_tallies`, `submit_score` (one score per judge per advisory; submitting again replaces it), `get_judged` and `get_judge_results`.
+
+## Judges
+
+The judge list is in `config.js` and also in the `submit_score` database function. Change both if a judge is added or removed. The rubrics are in `config.js`; the number of categories per rubric is also checked in `submit_score`. The tables themselves are not readable from the site.
