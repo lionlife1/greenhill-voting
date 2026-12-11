@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Faculty Judging QR Code</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="page">
+    <header class="title" data-man>
+      <h1>Faculty Judges</h1>
+      <p>Scan to score the gingerbread entries.</p>
+    </header>
+
+    <div class="card">
+      <div class="card-inner center" data-holly>
+        <div class="qr-box" id="qr"></div>
+        <p class="qr-link" id="qr-link"></p>
+        <h2 class="judges-title">Judges</h2>
+        <ul class="judge-list" id="judge-list"></ul>
+      </div>
+    </div>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="decor.js"></script>
+  <script src="houses.js"></script>
+  <script src="vendor/qrcode.js"></script>
+  <script>
+    (function () {
+      var url = location.origin + "/judge";
+      var qr = qrcode(0, "M");
+      qr.addData(url);
+      qr.make();
+      document.getElementById("qr").innerHTML = qr.createSvgTag({ cellSize: 8, margin: 2, scalable: true });
+      document.getElementById("qr-link").textContent = url.replace(/^https?:\/\//, "");
+      var list = document.getElementById("judge-list");
+      JUDGES.forEach(function (n) {
+        var li = document.createElement("li");
+        li.textContent = n;
+        list.appendChild(li);
+      });
+      pipeBorder(document.querySelector(".card"));
+    })();
+  </script>
+</body>
+</html>
