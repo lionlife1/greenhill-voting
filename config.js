@@ -15,8 +15,8 @@ window.ADVISORIES = {
   ],
   11: [
     "Colvin", "Cotton", "Craig", "Garza",
-    "Harrison", "Hensen", "Parker", "Khan",
-    "E. Park", "Thomas", "Warner",
+    "Harrison", "Hensen", "Khan", "E. Park",
+    "Parker", "Thomas", "Warner",
   ],
   12: [
     "Battis", "Bresie", "Gajderowicz", "Gallegos",
