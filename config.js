@@ -1,26 +1,27 @@
-// Edit the names in quotes to rename an advisory. Keep 12 per grade and keep the order:
-// votes are stored by position (for example "9-3" is the third advisory in grade 9),
-// so renaming here updates the voting page and the tallies page right away.
+// Edit the names in quotes to rename an advisory. Keep the order: votes are stored by
+// position (for example "9-3" is the third advisory in grade 9), so reordering or
+// inserting a name after voting starts would move existing votes to a different advisory.
+// Each grade can have up to 12 advisories (the database accepts positions 1 to 12).
 window.ADVISORIES = {
   9: [
-    "Advisory 1", "Advisory 2", "Advisory 3", "Advisory 4",
-    "Advisory 5", "Advisory 6", "Advisory 7", "Advisory 8",
-    "Advisory 9", "Advisory 10", "Advisory 11", "Advisory 12",
+    "Allison", "Chambers", "Haskins", "Jarnagin",
+    "Lytle", "Mariel", "Ornelas", "N. Park",
+    "Ramos", "Woolley", "Zuffranieri",
   ],
   10: [
-    "Advisory 1", "Advisory 2", "Advisory 3", "Advisory 4",
-    "Advisory 5", "Advisory 6", "Advisory 7", "Advisory 8",
-    "Advisory 9", "Advisory 10", "Advisory 11", "Advisory 12",
+    "Almanza", "Cantu", "Fanning", "Fernandez",
+    "Harkey", "Hearne", "Kingkaysone", "Lynch",
+    "Ramirez", "Shubells", "Solonick",
   ],
   11: [
-    "Advisory 1", "Advisory 2", "Advisory 3", "Advisory 4",
-    "Advisory 5", "Advisory 6", "Advisory 7", "Advisory 8",
-    "Advisory 9", "Advisory 10", "Advisory 11", "Advisory 12",
+    "Colvin", "Cotton", "Craig", "Garza",
+    "Harrison", "Hensen", "Parker", "Khan",
+    "E. Park", "Thomas", "Warner",
   ],
   12: [
-    "Advisory 1", "Advisory 2", "Advisory 3", "Advisory 4",
-    "Advisory 5", "Advisory 6", "Advisory 7", "Advisory 8",
-    "Advisory 9", "Advisory 10", "Advisory 11", "Advisory 12",
+    "Battis", "Bresie", "Gajderowicz", "Gallegos",
+    "Kendall", "Maegher", "Mercurio", "Myhre",
+    "Parnell", "Sandler", "Vadnais",
   ],
 };
 

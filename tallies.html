@@ -37,6 +37,8 @@
       function render(rows) {
         var byGrade = {};
         rows.forEach(function (r) {
+          // The database reports 12 slots per grade; skip slots with no advisory in config.js.
+          if (Number(r.advisory.split("-")[1]) > (ADVISORIES[r.grade] || []).length) return;
           (byGrade[r.grade] = byGrade[r.grade] || []).push(r);
         });
         var frag = document.createDocumentFragment();
