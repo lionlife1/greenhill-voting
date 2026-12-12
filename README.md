@@ -11,7 +11,7 @@ Static site on Vercel with a Supabase database.
 
 ## Renaming advisories
 
-Edit the names in `config.js`. Up to 12 per grade, kept in the same order, since votes are stored by position (for example `9-3` is the third advisory in grade 9).
+Edit the names in `config.js`. Keep 11 per grade in the same order (the database only accepts positions 1 to 11), since votes are stored by position (for example `9-3` is the third advisory in grade 9).
 
 ## Database
 

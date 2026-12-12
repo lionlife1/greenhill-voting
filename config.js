@@ -1,7 +1,7 @@
 // Edit the names in quotes to rename an advisory. Keep the order: votes are stored by
 // position (for example "9-3" is the third advisory in grade 9), so reordering or
 // inserting a name after voting starts would move existing votes to a different advisory.
-// Each grade can have up to 12 advisories (the database accepts positions 1 to 12).
+// The database accepts positions 1 to 11 per grade, so adding a 12th name also needs a migration.
 window.ADVISORIES = {
   9: [
     "Allison", "Chambers", "Haskins", "Jarnagin",
