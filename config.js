@@ -27,6 +27,30 @@ window.ADVISORIES = {
 
 window.GRADES = [9, 10, 11, 12];
 
+// Faculty judges. If you change this list, change the same list in the submit_score
+// database function too, or that judge's scores will be refused.
+window.JUDGES = [
+  "Dean Miller", "Mr. Worcester", "Mrs. Davis", "Mr. Turbyne", "Mrs. Fisher", "Mr. Mills",
+  "Mr. Todd", "Mr. Olympia", "Mrs. Crockett", "Mr. Lopez", "Mr. Martinez",
+];
+
+// Judging rubrics, each category scored 1 to 5. The order here is the order the scores are stored in.
+window.RUBRICS = {
+  people: {
+    title: "Gingerbread People",
+    grades: [9, 10],
+    categories: ["Following rules and guidelines", "Creativity", "Organization", "Cohesion/Stability", "WOW Factor"],
+  },
+  house: {
+    title: "Gingerbread House",
+    grades: [11, 12],
+    categories: ["Following rules and guidelines", "Creativity", "Stability", "Height", "Aesthetics", "Holiday spirit"],
+  },
+};
+window.rubricFor = function (grade) {
+  return Number(grade) <= 10 ? window.RUBRICS.people : window.RUBRICS.house;
+};
+
 // Public (publishable) Supabase settings. The database only allows voting and reading totals.
 window.SUPABASE_URL = "https://qwsunsiruvwzcgwbcxqs.supabase.co";
 window.SUPABASE_KEY = "sb_publishable_vkx0ozuPucbOV2Cj2V2VPA_OInnemEM";

@@ -320,3 +320,166 @@ input[type="text"]:focus, select:focus { box-shadow: inset 0 2px 4px rgba(90, 44
   .card { padding: 18px; }
   .card-inner { padding: 30px 18px; }
 }
+
+/* ---------- Faculty judging ---------- */
+.judge-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--icing);
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.link-btn.light { color: var(--icing); }
+.swipe-hint { color: var(--icing); opacity: .8; font-size: .92rem; text-align: center; margin-bottom: 22px; }
+.stack { position: relative; }
+.swipe-card { touch-action: pan-y; user-select: none; -webkit-user-select: none; transition: transform .38s ease-in, opacity .38s ease-in; }
+.swipe-card.dragging { transition: none; cursor: grabbing; }
+.judge-head { text-align: center; margin-bottom: 14px; }
+.judge-head .kicker { font-weight: 600; color: var(--green); letter-spacing: .02em; }
+.judge-head h2 { margin: 2px 0 0; font-size: 2.3rem; color: var(--red-dark); }
+.rubric-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px 14px;
+  align-items: center;
+  padding: 10px 6px;
+  border-bottom: 2px dotted #d6b98f;
+  border-radius: 10px;
+}
+.rubric-row.missing { background: #fbe0e4; }
+.rubric-cat { font-weight: 600; }
+.rubric-opts { display: flex; gap: 6px; }
+.score-btn {
+  font: inherit;
+  font-weight: 700;
+  width: 42px;
+  height: 42px;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  color: var(--ink);
+  background: linear-gradient(180deg, #fffdf7, #f1e4cc);
+  box-shadow: 0 3px 0 #c9a77c, 0 5px 6px rgba(90, 44, 15, .2);
+}
+.score-btn[aria-checked="true"] {
+  color: #fff;
+  background: linear-gradient(180deg, #3f9a44, #2a6f2e);
+  box-shadow: 0 3px 0 #174a1c;
+  transform: translateY(1px);
+}
+@media (max-width: 560px) {
+  .rubric-row { grid-template-columns: 1fr; }
+  .rubric-opts { justify-content: space-between; }
+}
+.rubric-total { text-align: right; font-size: 1.2rem; margin-top: 12px; }
+.judge-actions { display: flex; justify-content: space-between; gap: 12px; margin-top: 20px; }
+.btn.skip-btn {
+  background: linear-gradient(180deg, #fffdf7, #eadcc3);
+  color: var(--ink);
+  text-shadow: none;
+  box-shadow: 0 5px 0 #b8996e, 0 8px 12px rgba(0, 0, 0, .2);
+}
+.stamp {
+  position: absolute;
+  top: 40px;
+  z-index: 5;
+  padding: 6px 18px;
+  border: 5px solid;
+  border-radius: 12px;
+  font-family: "Fredoka", sans-serif;
+  font-weight: 700;
+  font-size: 2rem;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  opacity: 0;
+  pointer-events: none;
+  background: rgba(255, 250, 240, .85);
+}
+.stamp.skip { left: 30px; color: var(--red); border-color: var(--red); transform: rotate(-14deg); }
+.stamp.done { right: 30px; color: var(--green-2); border-color: var(--green-2); transform: rotate(12deg); }
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 50;
+  transform: translate(-50%, 140%);
+  padding: 12px 22px;
+  border-radius: 999px;
+  color: #fff;
+  font-weight: 600;
+  background: var(--ink);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, .35);
+  transition: transform .25s ease-out, visibility .25s;
+  visibility: hidden;
+  max-width: 90vw;
+  text-align: center;
+}
+.toast.show { transform: translate(-50%, 0); visibility: visible; }
+.toast.skip { background: var(--red-dark); }
+.toast.done { background: #2a6f2e; }
+.end-title { color: var(--red-dark); font-size: 2.6rem; margin: 0 0 8px; }
+.end-actions { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; margin-top: 18px; }
+
+/* ---------- QR page ---------- */
+.qr-box { width: min(340px, 80vw); margin: 0 auto; background: #fff; padding: 10px; border-radius: 16px; box-shadow: 0 4px 0 #c9a77c; }
+.qr-box svg { display: block; width: 100%; height: auto; }
+.qr-link { font-weight: 600; color: var(--green); margin: 12px 0 0; word-break: break-all; }
+.judges-title { color: var(--red-dark); font-size: 2rem; margin: 26px 0 10px; }
+.judge-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+  font-weight: 600;
+  font-size: 1.1rem;
+}
+.judge-list li { padding: 8px; border-radius: 12px; background: var(--icing); box-shadow: 0 3px 0 #c9a77c; }
+
+/* ---------- Results ---------- */
+.results-page { max-width: 900px; }
+.section-title { color: var(--red-dark); font-size: 2.2rem; margin: 0 0 14px; }
+.section-title:not(:first-of-type) { margin-top: 36px; }
+.empty, .muted { color: #8a6a50; }
+.podium { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; align-items: end; }
+.place { display: flex; flex-direction: column; justify-content: flex-end; }
+.place-names { min-height: 1em; }
+.place-name { font-weight: 700; font-size: 1.15rem; line-height: 1.2; }
+.place-votes { color: var(--green); font-weight: 600; margin: 2px 0 8px; }
+.place-block {
+  font-family: "Mountains of Christmas", serif;
+  font-weight: 700;
+  font-size: 2.6rem;
+  color: #fff;
+  border-radius: 14px 14px 4px 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, .3);
+}
+.p1 .place-block { height: 150px; background: linear-gradient(180deg, #f2c94c, #c99a1d); box-shadow: 0 5px 0 #8a6a10; }
+.p2 .place-block { height: 110px; background: linear-gradient(180deg, #d9dde2, #a3abb4); box-shadow: 0 5px 0 #6f7780; }
+.p3 .place-block { height: 80px; background: linear-gradient(180deg, #d79a62, #a8642f); box-shadow: 0 5px 0 #6e3a15; }
+.p1 .place-name { font-size: 1.35rem; }
+.rotator { position: relative; min-height: 150px; overflow: hidden; }
+.rot-slide { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; animation: rot-in .5s ease-out; }
+.rot-slide.out { animation: rot-out .5s ease-in forwards; }
+@keyframes rot-in { from { transform: translateX(60%); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes rot-out { to { transform: translateX(-60%); opacity: 0; } }
+.rot-grade { font-weight: 700; color: var(--green); font-size: 1.2rem; }
+.rot-name { font-family: "Mountains of Christmas", serif; font-weight: 700; font-size: 2.6rem; color: var(--red-dark); line-height: 1.1; }
+.rot-votes { font-weight: 600; margin-top: 4px; }
+.dots { display: flex; justify-content: center; gap: 8px; margin-top: 8px; }
+.dot { width: 10px; height: 10px; border-radius: 50%; background: #d6b98f; }
+.dot.on { background: var(--red); }
+.judge-winners { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 560px) { .judge-winners { grid-template-columns: 1fr; } }
+.judge-winner { padding: 18px 12px; border-radius: 16px; background: var(--icing); box-shadow: 0 4px 0 #c9a77c, 0 6px 10px rgba(90, 44, 15, .2); }
+.jw-title { font-family: "Mountains of Christmas", serif; font-weight: 700; font-size: 1.8rem; color: var(--red-dark); }
+.jw-grades { font-weight: 600; color: var(--green); margin-bottom: 8px; }
+.jw-name { font-weight: 700; font-size: 1.3rem; }
+.jw-score { margin-top: 4px; font-weight: 600; color: #6b4a33; }

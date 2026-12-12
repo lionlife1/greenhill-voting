@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Faculty Judging</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="page">
+    <header class="title" data-man>
+      <h1>Faculty Judging</h1>
+      <p id="subtitle">Score each advisory on the rubric.</p>
+    </header>
+
+    <!-- Step 1: pick a name -->
+    <div class="card" id="pick-card">
+      <div class="card-inner" data-holly>
+        <section class="step">
+          <h2>Who's judging?</h2>
+          <label for="judge-name">Choose your name</label>
+          <select id="judge-name">
+            <option value="">Select your name</option>
+          </select>
+          <p class="error" id="pick-error" role="alert" hidden></p>
+          <div class="actions">
+            <button type="button" class="btn" id="start">Start judging</button>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Step 2: one advisory at a time -->
+    <div id="judge-area" hidden>
+      <div class="judge-bar">
+        <span id="who"></span>
+        <span id="progress"></span>
+        <button type="button" class="link-btn light" id="switch">Switch judge</button>
+      </div>
+      <div class="swipe-hint">Swipe a card sideways or tap Skip to skip it.</div>
+      <div class="stack" id="stack"></div>
+    </div>
+
+    <!-- Step 3: end of the list -->
+    <div class="card" id="end-card" hidden>
+      <div class="card-inner center" data-holly>
+        <h2 class="script end-title" id="end-title"></h2>
+        <p id="end-text"></p>
+        <div class="end-actions">
+          <button type="button" class="btn" id="go-skipped">Go back to skipped</button>
+          <button type="button" class="btn small" id="finish">I'm done</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="decor.js"></script>
+  <script src="houses.js"></script>
+  <script>
+    pipeBorder(document.getElementById("pick-card"));
+    pipeBorder(document.getElementById("end-card"));
+  </script>
+  <script src="judge.js"></script>
+</body>
+</html>
