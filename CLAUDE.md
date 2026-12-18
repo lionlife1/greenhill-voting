@@ -14,6 +14,7 @@ Guidance for Claude Code when working in this repository.
   git config user.name "lionlife1"
   git config user.email "204797187+lionlife1@users.noreply.github.com"
   ```
+- Always merge finished work straight into `main` and push it (Vercel deploys production from `main`). Do not open a pull request unless asked.
 - Do not add `Co-Authored-By` trailers or any other attribution lines to commit messages.
 
 ## Connectors (MCP)
