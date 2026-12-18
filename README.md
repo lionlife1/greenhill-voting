@@ -6,7 +6,7 @@ Static site on Vercel with a Supabase database.
 - `/thanks` thank-you page (returns to voting after 3 seconds)
 - `/tallies` running totals by advisory
 - `/qr` QR code for faculty judges (links to `/judge`) and the list of judges
-- `/judge` faculty rubric scoring, one advisory at a time (swipe or tap Skip to skip one)
+- `/judge` faculty rubric scoring, one advisory at a time (swipe or tap Skip to skip one, or use "Jump to advisory" in the bottom right to go straight to any advisory)
 - `/results` People's Choice podium for the whole school, rotating grade winners, and the judges' winners for Gingerbread People (grades 9 and 10) and Gingerbread House (grades 11 and 12)
 
 ## Renaming advisories

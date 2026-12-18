@@ -12,6 +12,9 @@
   var endText = document.getElementById("end-text");
   var goSkipped = document.getElementById("go-skipped");
   var toast = document.getElementById("toast");
+  var jump = document.getElementById("jump");
+  var jumpSelect = document.getElementById("jump-select");
+
 
   var judge = "";
   var queue = [];   // advisory ids still to show in this pass
@@ -46,7 +49,49 @@
   function updateProgress() {
     var done = Object.keys(scored).length;
     progress.textContent = done + " of " + all.length + " scored";
+    buildJump();
   }
+
+  // Bottom-right picker: go straight to any advisory (scored ones can be re-scored).
+  function buildJump() {
+    jumpSelect.innerHTML = "";
+    var first = document.createElement("option");
+    first.value = "";
+    first.textContent = "Choose an advisory";
+    jumpSelect.appendChild(first);
+    GRADES.forEach(function (g) {
+      var grp = document.createElement("optgroup");
+      grp.label = "Grade " + g;
+      ADVISORIES[g].forEach(function (_, i) {
+        var id = g + "-" + (i + 1);
+        var o = document.createElement("option");
+        o.value = id;
+        o.textContent = advisoryName(id) + (scored[id] ? " ✓ scored" : "");
+        grp.appendChild(o);
+      });
+      jumpSelect.appendChild(grp);
+    });
+  }
+
+  function setJumpVisible(on) {
+    jump.hidden = !on;
+    var madeBy = document.getElementById("made-by");
+    if (madeBy) madeBy.classList.toggle("raised", on);
+    document.body.classList.toggle("has-jump", on);
+  }
+
+  jumpSelect.addEventListener("change", function () {
+    var id = jumpSelect.value;
+    jumpSelect.value = "";
+    if (!id) return;
+    queue = [id].concat(queue.filter(function (x) { return x !== id; }));
+    skipped = skipped.filter(function (x) { return x !== id; });
+    endCard.hidden = true;
+    area.hidden = false;
+    next();
+    window.scrollTo(0, 0);
+    if (scored[id]) showToast("Already scored. Submitting again replaces your score.");
+  });
 
   startBtn.addEventListener("click", function () {
     if (!nameSelect.value) {
@@ -68,6 +113,7 @@
         who.textContent = "Judge: " + judge;
         pickCard.hidden = true;
         area.hidden = false;
+        setJumpVisible(true);
         updateProgress();
         next();
       })
@@ -86,6 +132,7 @@
     endCard.hidden = true;
     stack.innerHTML = "";
     pickCard.hidden = false;
+    setJumpVisible(false);
   });
 
   goSkipped.addEventListener("click", function () {

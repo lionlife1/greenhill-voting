@@ -499,3 +499,31 @@ input[type="text"]:focus, select:focus { box-shadow: inset 0 2px 4px rgba(90, 44
   border: 1px solid rgba(255, 250, 240, .35);
   pointer-events: none;
 }
+
+/* ---------- Judge: jump to advisory (bottom right) ---------- */
+.jump {
+  position: fixed;
+  right: 12px;
+  bottom: 10px;
+  z-index: 45;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+.jump[hidden] { display: none; }
+.jump label {
+  font-size: .75rem;
+  font-weight: 600;
+  color: var(--icing);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .5);
+}
+.jump select {
+  width: auto;
+  max-width: 62vw;
+  padding: 8px 12px;
+  font-size: .95rem;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, .35);
+}
+.made-by.raised { bottom: 78px; }
+.has-jump .page { padding-bottom: 140px; }
