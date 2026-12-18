@@ -75,8 +75,6 @@
 
   function setJumpVisible(on) {
     jump.hidden = !on;
-    var madeBy = document.getElementById("made-by");
-    if (madeBy) madeBy.classList.toggle("raised", on);
     document.body.classList.toggle("has-jump", on);
   }
 
