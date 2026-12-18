@@ -12,4 +12,6 @@ Edit the names in `config.js`. Keep 12 per grade in the same order, since votes 
 
 ## Database
 
-The schema is in `supabase/migrations/`. The browser can only call two functions: `cast_vote` (one vote per full name) and `get_tallies`. The tables themselves are not readable from the site.
+The schema is in `supabase/migrations/`. The browser can only call two functions: `cast_vote` and `get_tallies`.
+
+Student names are never asked for, sent or stored. `cast_vote` receives only the voter's own advisory (used to check the picks, not stored) and the picks. Because there is no voter identity, the database cannot stop someone from voting more than once. The tables themselves are not readable from the site.

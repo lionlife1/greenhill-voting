@@ -1,7 +1,5 @@
 (function () {
   var form = document.getElementById("vote-form");
-  var first = document.getElementById("first");
-  var last = document.getElementById("last");
   var mySelect = document.getElementById("my-advisory");
   var voteStep = document.getElementById("vote-step");
   var blocks = document.getElementById("grade-blocks");
@@ -129,18 +127,13 @@
   });
 
   var messages = {
-    already_voted: "Someone with this name has already voted. Each person can vote once.",
     own_advisory: "You can't vote for your own advisory.",
     own_grade_required: "Please pick an advisory in your own grade.",
-    invalid_name: "Please enter your first and last name.",
   };
 
   form.addEventListener("submit", function (e) {
     e.preventDefault();
     showError("");
-    if (!first.value.trim() || !last.value.trim()) {
-      return showError("Please enter your first and last name.");
-    }
     if (!myAdvisory) {
       return showError("Please choose your advisory.");
     }
@@ -155,8 +148,6 @@
     submitBtn.disabled = true;
     submitBtn.textContent = "Sending...";
     rpc("cast_vote", {
-      p_first: first.value,
-      p_last: last.value,
       p_advisory: myAdvisory,
       p_picks: picks,
     })
