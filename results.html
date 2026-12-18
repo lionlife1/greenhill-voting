@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gingerbread Results</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="page results-page">
+    <header class="title" data-man>
+      <h1>Gingerbread Results</h1>
+    </header>
+
+    <div class="card">
+      <div class="card-inner center" data-holly>
+        <h2 class="section-title">People's Choice: Whole School</h2>
+        <div class="podium" id="podium"></div>
+
+        <h2 class="section-title">People's Choice: Grade Winners</h2>
+        <div class="rotator" id="rotator"></div>
+        <div class="dots" id="dots"></div>
+
+        <h2 class="section-title">Judges' Choice</h2>
+        <div class="judge-winners" id="judge-winners"></div>
+      </div>
+    </div>
+    <p class="meta" id="updated"></p>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="decor.js"></script>
+  <script src="houses.js"></script>
+  <script>pipeBorder(document.querySelector(".card"));</script>
+  <script src="results.js"></script>
+</body>
+</html>
